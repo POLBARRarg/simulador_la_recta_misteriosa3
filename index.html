@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La recta misteriosa</title>
+<style>
+:root{--fondo:#FBF9F5;--texto:#2B2B2B;--naranja:#B85233;--naranja-h:#963F25;--oliva:#4F6228;--gris:#3A3A3A;--linea:#DDD6C8;--rojo:#B3261E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:19px/1.55 system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 36px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.25;margin:.2em 0 .4em}
+h1{font-size:1.8rem;color:var(--oliva);text-transform:uppercase;letter-spacing:.03em}h2{font-size:1.4rem}
+.sub{color:#4A453D;margin-top:0;font-size:1.1rem}
+.tarjeta{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:18px;margin:14px 0}
+.final{background:var(--gris);color:#F4F1EA;border-color:var(--gris)}
+.final h2{color:#fff}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input{width:100%;font:inherit;padding:10px;border:1px solid #8C8274;border-radius:8px;background:#fff}
+button{font:inherit;font-weight:700;color:#fff;background:var(--naranja);border:0;border-radius:10px;padding:12px 18px;min-height:48px;cursor:pointer;-webkit-appearance:none;appearance:none}
+button:hover{background:var(--naranja-h)}
+.op{display:block;width:100%;text-align:left;margin:10px 0}
+.op b{margin-right:8px}
+.principal{margin-top:14px}
+button:focus-visible,input:focus-visible{outline:3px solid #1F5FBF;outline-offset:2px}
+svg{width:100%;height:auto;background:#fff;border:1px solid var(--linea);border-radius:10px}
+.err{color:#8A1C14;font-weight:600}
+dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0}dd{margin:0;font-weight:700}
+ol{padding-left:22px}li{margin:6px 0}
+.etq{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--oliva);font-weight:700}
+.final .etq{color:#D5E0B5}
+.portada{min-height:calc(100vh - 60px);display:flex;flex-direction:column}
+.portada .consigna{background:var(--gris);color:#fff;border:0}
+.portada .consigna .etq{color:#D5E0B5}
+.pie{margin-top:auto;padding-top:14px;border-top:2px solid #000;text-align:center;color:#000;font-weight:700}
+/* BLOQUE 7: capa multimodal */
+.media{margin:0 0 14px}
+.media img{display:block;width:100%;height:auto;max-height:60vh;object-fit:contain;background:#fff;border:1px solid var(--linea);border-radius:12px}
+.portada .media img{max-height:38vh}
+.media figcaption{font-size:.8rem;color:#4A453D;margin-top:4px}
+.fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-items:start;margin:0 0 14px}
+.fila .media{margin:0}
+.diedro{width:100%;max-width:440px;margin-left:auto;margin-right:auto}
+.diedro svg{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.ctl label{margin:8px 0 0;font-size:.85rem}
+.ctl output{font-weight:400;margin-left:6px}
+input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--naranja);height:30px}
+.ctl button{margin-top:8px;padding:6px 14px;min-height:40px}
+button.sec{background:#fff;color:var(--naranja-h);border:2px solid var(--naranja)}
+button.sec:hover{background:#F6E9E3}
+button:disabled{opacity:.5;cursor:default}
+button.sec:disabled:hover{background:#fff}
+.voz{display:flex;gap:10px;margin:6px 0 10px}
+.voz button{padding:6px 16px;min-height:44px}
+.ubica{width:100%;border-collapse:collapse;font-size:.9rem;margin:10px 0}
+.ubica caption{text-align:left;font-weight:700;padding:4px 0}
+.ubica th,.ubica td{border:1px solid var(--linea);padding:6px 8px;text-align:left;vertical-align:top}
+.ubica thead th{background:#F3EFE6}
+.aviso{font-size:.72rem;line-height:1.4;color:#5A5348;text-align:center;margin:18px 0 0}
+/* BLOQUE 8: registro mediante formulario de Google */
+.formmsg{margin:10px 0 0;font-weight:600;color:#D5E0B5}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+/* ============ DATOS (planillas A, B y C) — separados del motor ============ */
+const DATOS = {
+  portada: {
+    consigna: [
+      "Sos un observador del espacio arquitectónico. Frente a vos hay una arista, la recta AB, y tenés que descubrir cómo se posiciona observando su representación en el diedro.",
+      "Mirá la proyección, decidí y justificá. Si necesitás ayuda, habrá una foto que te puede orientar en la búsqueda y el análisis."
+    ],
+    pie: "Sistemas de representación. FAU. UNLP."
+  },
+  titulo: "La recta misteriosa",
+  subtitulo: "¿Qué estoy viendo y qué tengo que dibujar?",
+  planillaA: {
+    destinatarios: "estudiantes de primer año.",
+    objetivo: "el estudiante determine y justifique la posición de un elemento geométrico, una recta en el espacio con respecto a los planos de proyección en el sistema Monge. Debe distinguir lo que se ve de lo que puede afirmar a partir, como se ve representado en el sistema y la comparación con una foto de un espacio real.",
+    rol: "observador que fundamenta la decisión: mira las proyecciones, decide y justifica."
+  },
+  variables: {
+    puntos:       { etiqueta: "Puntos",               tipo: "numero",   inicio: 5 },
+    proyecciones: { etiqueta: "Proyecciones pedidas", tipo: "numero",   inicio: 1 },
+    foto:         { etiqueta: "Usó la foto en 3D",    tipo: "booleano", inicio: "no" },
+    ayuda:        { etiqueta: "Usó la ayuda",         tipo: "booleano", inicio: "no" }
+  },
+  topes: { min: 0, max: 10 },
+  penalizacionLectura: [ { v: "puntos", d: -1 } ],
+  mensajes: {
+    lecturaErronea: "La lectura no coincide con el dibujo. Se repite el nodo.",
+    continuar: "Continuar"
+  },
+  inicioNodo: "N1",
+  nodos: {
+    N1: { tipo: "lectura", titulo: "Proyección en PV", texto: "Mira la proyección de la recta AB en el PV (a″b″). ¿Cómo se ve?", cierre: "Una sola vista no alcanza para decidir, salvo que se vea como un punto: entonces es una recta perpendicular y el caso se resuelve con una sola proyección." },
+    N2: { tipo: "pedido", titulo: "¿Qué necesito?", texto: "Con una sola proyección no alcanza para saber cómo está posicionada la recta AB. ¿Qué proyección pedís?", cierre: "La planta (proyección sobre el PH) resuelve el caso con las dos proyecciones; la foto con la recta 3D deja seguir decidiendo." },
+    N3: { tipo: "lectura", titulo: "PV + PH", texto: "Ahora tenés a″b″ (proyección en PV) y a′b′ (planta, sobre el PH). ¿Qué posición tiene la recta AB respecto de los planos?", cierre: "La posición se decide comparando cada proyección con los planos de proyección y la línea de tierra (LT). Es paralela a los dos planos a la vez: si las dos proyecciones quedan paralelas a la LT, la recta se ve en VM." },
+    H3: { tipo: "ayuda", titulo: "Ayuda: comparar con la LT", texto: "Ayuda: compara cada proyección con la línea de tierra (LT). ¿Qué observas?", cierre: "La ayuda abre una decisión que permite resolver; desde ahí cada respuesta lleva a su final." },
+    FOTO: { tipo: "foto", titulo: "La foto en 3D", texto: "Foto pedida: mirá la recta en el espacio y seguí decidiendo.", cierre: "No cierra el caso: abre la vista 3D (se puede girar solo sobre el eje z) y vuelve al mismo nodo. Resuelve el caso, pero no demuestra que se interpretaron las proyecciones." },
+    F2:     { tipo: "final", titulo: "Perpendicular", texto: "La recta AB es perpendicular a un plano de proyección. En una vista es un punto y en la otra se ve en verdadera magnitud (VM).", cierre: "Una recta perpendicular a un plano de proyección se ve como punto sobre ese plano y en verdadera magnitud (VM) sobre el otro. Si es perpendicular al PH es vertical (punto en la planta); si es perpendicular al PV es de punta (punto en el PV). Cuando se la ve como punto en el PV, alcanza con esa sola proyección." },
+    F_PV:   { tipo: "final", titulo: "Paralela al PV (recta frontal)", texto: "La recta AB es paralela al PV. La planta a′b′ queda paralela a la LT y la proyección a″b″ muestra la recta en verdadera magnitud (VM), sin deformar.", cierre: "Una recta paralela a un plano de proyección se proyecta sobre ese plano sin deformarse. Por eso en este caso se mide directamente en la proyección en PV." },
+    F_PH:   { tipo: "final", titulo: "Paralela al PH (recta horizontal)", texto: "La recta AB es paralela al PH. La proyección en PV a″b″ queda paralela a la LT y la planta a′b′ muestra la recta en verdadera magnitud (VM).", cierre: "Una recta paralela a un plano de proyección se proyecta sobre ese plano sin deformarse. En este caso, se mide directamente en la planta o el plano de proyección PH." },
+    F_PAR:  { tipo: "final", titulo: "Paralela a ambos planos", texto: "La recta AB es paralela a los dos planos de proyección. Las dos proyecciones quedan paralelas a la LT y la recta se ve en verdadera magnitud (VM).", cierre: "Una recta paralela a un plano de proyección se proyecta sobre ese plano sin deformarse. Al ser paralela a los dos planos a la vez, está en VM y se mide directamente en cualquiera de las dos proyecciones." },
+    F_OBL:  { tipo: "final", titulo: "Oblicua a ambos planos", texto: "La recta AB es oblicua a ambos planos. Ninguna proyección la muestra en verdadera magnitud.", cierre: "Se resuelve por abatimiento: se abate el plano proyectante que contiene a la recta y sobre el abatimiento se miden la VM y la inclinación real. En la recta de perfil (las dos proyecciones perpendiculares a la LT y coincidentes) el plano que se abate es el de perfil." }
+  },
+  /* verifica:true = "Si la lectura no coincide con el dibujo: Puntos -1 y repite el nodo."
+     abre3D:true = la opción no avanza el árbol: abre la vista 3D y queda en el mismo nodo. */
+  opciones: [
+    { id:"N1-A", nodo:"N1", t:"Como un punto", va:"F2", ef:[], verifica:true, c:"Una proyección alcanza: es perpendicular al PV (recta de punta)." },
+    { id:"N1-B", nodo:"N1", t:"Como un segmento", va:"N2", ef:[], verifica:true, c:"Una vista sola no dice cómo está posicionada la recta." },
+    { id:"N1-C", nodo:"N1", t:"Pido la foto en 3D", aparece:{v:"foto",s:"no"}, va:"N1", ef:[{v:"puntos",d:-1},{v:"foto",s:"si"}], abre3D:true, c:"La foto deja seguir el flujo: mirás la recta real y volvés a decidir." },
+    { id:"N2-A", nodo:"N2", t:"Pido la planta (proyección sobre PH)", va:"N3", ef:[{v:"proyecciones",d:1}], c:"Reconoce que una vista no alcanza; con las dos proyecciones se resuelve el caso." },
+    { id:"N2-B", nodo:"N2", t:"Pido la foto en 3D", aparece:{v:"foto",s:"no"}, va:"N2", ef:[{v:"puntos",d:-1},{v:"foto",s:"si"}], abre3D:true, c:"La foto deja seguir el flujo." },
+    { id:"N3-A", nodo:"N3", t:"Una de las dos proyecciones es un punto", va:"F2", ef:[], verifica:true, c:"Es perpendicular a un plano: vertical (punto en la planta) o de punta (punto en el PV)." },
+    { id:"N3-B", nodo:"N3", t:"Es paralela al PV (recta frontal)", va:"F_PV", ef:[], verifica:true, c:"La planta a′b′ queda paralela a la LT; a″b″ muestra la VM." },
+    { id:"N3-C", nodo:"N3", t:"Es paralela al PH (recta horizontal)", va:"F_PH", ef:[], verifica:true, c:"La proyección en PV a″b″ queda paralela a la LT; la planta muestra la VM." },
+    { id:"N3-D", nodo:"N3", t:"Es paralela a ambos planos de proyección", va:"F_PAR", ef:[], verifica:true, c:"Las dos proyecciones quedan paralelas a la LT y la recta se ve en VM en cualquiera de los planos de proyecciones." },
+    { id:"N3-E", nodo:"N3", t:"Es oblicua a ambos planos", va:"F_OBL", ef:[], verifica:true, c:"Ni punto ni paralela: es oblicua a ambos planos." },
+    { id:"N3-F", nodo:"N3", t:"Pido la foto en 3D", aparece:{v:"foto",s:"no"}, va:"N3", ef:[{v:"puntos",d:-1},{v:"foto",s:"si"}], abre3D:true, c:"La foto deja seguir el flujo." },
+    { id:"N3-G", nodo:"N3", t:"Con la ayuda", va:"H3", ef:[{v:"puntos",d:-1},{v:"ayuda",s:"si"}], c:"La ayuda abre una decisión que permite resolver." },
+    { id:"H3-A", nodo:"H3", verifica:true, t:"Solo la planta a′b′ queda paralela a la LT", va:"F_PV", ef:[], c:"AB es paralela al PV (recta frontal): VM en la proyección en PV." },
+    { id:"H3-B", nodo:"H3", verifica:true, t:"Solo la proyección en PV a″b″ queda paralela a la LT", va:"F_PH", ef:[], c:"AB es paralela al PH (recta horizontal): VM en la planta." },
+    { id:"H3-C", nodo:"H3", verifica:true, t:"Las dos proyecciones quedan paralelas a la LT", va:"F_PAR", ef:[], c:"AB es paralela a ambos planos de proyección: se ve en VM en las dos proyecciones." },
+    { id:"H3-D", nodo:"H3", verifica:true, t:"Una de las dos proyecciones es un punto", va:"F2", ef:[], c:"AB es perpendicular a un plano de proyección." },
+    { id:"H3-E", nodo:"H3", verifica:true, t:"Ninguna de las anteriores", va:"F_OBL", ef:[], c:"AB es oblicua a ambos planos: abatimiento del plano proyectante." }
+  ],
+  /* Casos: posición real de AB. "ok" = opciones cuya lectura coincide con el dibujo.
+     pv / ph = coordenadas en el dibujo (LT en y=100); un solo punto = la recta se ve como punto. */
+  casos: {
+    de_punta:    { nombre:"De punta (perpendicular al PV)", pv:[[150,60]],            ph:[[150,128],[150,176]], ok:["N1-A","N3-A","H3-D"] },
+    vertical:    { nombre:"Vertical (perpendicular al PH)", pv:[[150,24],[150,70]],   ph:[[150,140]],           ok:["N1-B","N3-A","H3-D"] },
+    frontal:     { nombre:"Frontal (paralela al PV)", pv:[[70,82],[225,36]],    ph:[[70,142],[225,142]],  ok:["N1-B","N3-B","H3-A"] },
+    horizontal:  { nombre:"Horizontal (paralela al PH)", pv:[[70,58],[225,58]],    ph:[[70,126],[225,170]],  ok:["N1-B","N3-C","H3-B"] },
+    paralela_LT: { nombre:"Paralela a los dos planos", pv:[[70,55],[225,55]],    ph:[[70,140],[225,140]],  ok:["N1-B","N3-D","H3-C"] },
+    perfil:      { nombre:"Oblicua de perfil", pv:[[150,24],[150,70]],   ph:[[150,130],[150,176]], ok:["N1-B","N3-E","H3-E"] },
+    oblicua:     { nombre:"Oblicua general", pv:[[70,82],[225,38]],    ph:[[70,126],[225,172]],  ok:["N1-B","N3-E","H3-E"] }
+  }
+};
+
+/* ============ MOTOR ============ */
+function limitar(v){ return Math.max(DATOS.topes.min, Math.min(DATOS.topes.max, v)); }
+
+function nuevoEstado(nombre, legajo, caso){
+  const vars = {};
+  for (const k in DATOS.variables) vars[k] = DATOS.variables[k].inicio;
+  return { nombre, legajo, caso, vars, nodo: DATOS.inicioNodo, ruta: [] };
+}
+function aplicarEfectos(est, efectos){
+  efectos.forEach(e => {
+    if (e.d !== undefined) est.vars[e.v] = limitar(est.vars[e.v] + e.d);   // numéricas: tope 0–10
+    else est.vars[e.v] = e.s;                                              // booleanas: "si" / "no"
+  });
+}
+function opcionesVisibles(est){
+  return DATOS.opciones.filter(o => o.nodo === est.nodo &&
+    (!o.aparece || est.vars[o.aparece.v] === o.aparece.s));
+}
+/* Orden estricto: 1) efectos  2) condición de destino  3) consecuencia (la muestra la interfaz) */
+function elegir(est, opId){
+  const o = DATOS.opciones.find(x => x.id === opId);
+  aplicarEfectos(est, o.ef);
+  let destino = o.va, erronea = false;
+  if (o.verifica && !DATOS.casos[est.caso].ok.includes(o.id)){
+    aplicarEfectos(est, DATOS.penalizacionLectura);
+    destino = o.nodo; erronea = true;
+  }
+  est.ruta.push({ nodo:o.nodo, opcion:o.id, texto:o.t, erronea, abre3D:!!o.abre3D });
+  return { destino, erronea, consecuencia: erronea ? DATOS.mensajes.lecturaErronea : o.c, abre3D:!!o.abre3D };
+}
+
+/* Dibujo del diedro abatido: LT, proyecciones en rojo y proyectantes (trazo) entre PV y PH */
+function svgCaso(caso, pidioPH){
+  const c = DATOS.casos[caso];
+  const ROJO = "#B3261E";
+  const txt = (x, y, t, anc) => {                  // halo blanco debajo para que la letra se lea sobre las proyectantes
+    const at = `x="${x}" y="${y}" font-size="14" text-anchor="${anc || "middle"}" dominant-baseline="central"`;
+    return `<text ${at} fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round">${t}</text><text ${at} fill="${ROJO}">${t}</text>`;
+  };
+  const rot = (P, Q, m) => {                       // letra pegada al extremo, en la prolongación del segmento
+    const dx = P[0] - Q[0], dy = P[1] - Q[1], L = Math.hypot(dx, dy);
+    return txt(P[0] + dx / L * 14, P[1] + dy / L * 14, m);
+  };
+  const tr = (p, m1, m2) => p.length === 1
+    ? `<circle cx="${p[0][0]}" cy="${p[0][1]}" r="4.5" fill="${ROJO}"/>${txt(p[0][0] + 10, p[0][1], m1 + "≡" + m2, "start")}`
+    : `<line x1="${p[0][0]}" y1="${p[0][1]}" x2="${p[1][0]}" y2="${p[1][1]}" stroke="${ROJO}" stroke-width="3" stroke-linecap="round"/>${rot(p[0], p[1], m1)}${rot(p[1], p[0], m2)}`;
+  const ext = p => [p[0], p[p.length - 1]];
+  const proyectante = (u, v) => `<line x1="${u[0]}" y1="${u[1]}" x2="${v[0]}" y2="${v[1]}" stroke="#6B6358" stroke-width="1" stroke-dasharray="5 4"/>`;
+  const [pa, pb] = ext(c.pv), [qa, qb] = ext(c.ph);
+  return `<svg viewBox="0 0 300 200" role="img" aria-label="Proyecciones de la recta AB en el diedro abatido">
+    <line x1="10" y1="100" x2="290" y2="100" stroke="#3A3A3A" stroke-width="1.5"/>
+    <text x="268" y="92" font-size="12" fill="#3A3A3A">LT</text>
+    <text x="10" y="16" font-size="12" fill="#6B6358">PV</text>
+    ${pidioPH ? '<text x="10" y="194" font-size="12" fill="#6B6358">PH</text>' + proyectante(pa, qa) + proyectante(pb, qb) : ""}
+    ${tr(c.pv, "a″", "b″")}${pidioPH ? tr(c.ph, "a′", "b′") : ""}</svg>`;
+}
+
+/* ============ BLOQUE 7 · CAPA MULTIMODAL (imágenes, diedro interactivo, voz y aviso) ============
+   No toca DATOS ni el motor: solo agrega medios a las pantallas. Todo local, sin servicios externos. */
+const MULTIMODAL = {
+  carpeta: "img/",
+  portada: { archivo: "1_portada.jpg", alt: "Portada: un espacio arquitectónico con una arista para observar" },
+  /* foto por recta; las demás rectas se muestran con el diedro interactivo */
+  fotos: { de_punta: "2_de_punta.jpg", vertical: "3_vertical.jpg", frontal: "4_frontal.jpg" },
+  finalesConFoto: ["F2", "F_PV"],
+  alt: { pedida: "Foto de un espacio real con la recta AB marcada", final: "Foto de un espacio real con la recta AB marcada: " },
+  aviso: "Las imágenes de este simulador fueron generadas con inteligencia artificial y no corresponden a una obra de arquitectura",
+  tabla: {
+    titulo: "Para ubicar la recta",
+    cab: ["Elemento", "Cómo ubicarlo"],
+    filas: [
+      ["AB", "La recta, marcada en rojo, de A a B."],
+      ["PV", "Plano vertical de proyección."],
+      ["PH", "Plano horizontal de proyección."],
+      ["LT", "Línea de tierra: donde se cortan el PV y el PH."],
+      ["a″b″", "Proyección de AB sobre el PV."],
+      ["a′b′", "Proyección de AB sobre el PH (la planta)."]
+    ]
+  },
+  /* Solo para la voz: el texto en pantalla no cambia */
+  voz: {
+    lang: "es-AR",
+    sustituciones: [
+      [/\bLIE\b/g, "límite inferior de explosividad"],
+      [/(\d+(?:[.,]\d+)?)\s*%/g, "$1 por ciento"],
+      [/%/g, " por ciento"],
+      [/([A-Za-z])″/g, "$1 segunda "],
+      [/([A-Za-z])′/g, "$1 prima "],
+      [/≡/g, " coincide con "],
+      [/\b(PV|PH|LT|VM|AB|DNI)\b/g, m => m.split("").join(" ")]
+    ]
+  }
+};
+
+/* Posición 3D de A y B a partir del dibujo de DATOS.casos: x = x del dibujo; z (cota) = 100 − y en PV; y (alejamiento) = y en PH − 100 */
+function puntos3D(caso){
+  const c = DATOS.casos[caso], p0 = c.pv[0], p1 = c.pv[c.pv.length - 1], q0 = c.ph[0], q1 = c.ph[c.ph.length - 1];
+  return [ { x: p0[0], y: q0[1] - 100, z: 100 - p0[1] }, { x: p1[0], y: q1[1] - 100, z: 100 - p1[1] } ];
+}
+
+function htmlDiedro(){
+  return `<figure class="media diedro" data-diedro>
+    <svg viewBox="0 0 300 280" role="img" aria-label="Diedro interactivo con la recta AB marcada en rojo y sus proyecciones"></svg>
+    <div class="ctl">
+      <label for="giro">Girar sobre el eje z <output id="giroV"></output></label>
+      <input id="giro" type="range" min="-180" max="180" step="1" value="-30">
+      <label for="abat">Abatir el PH <output id="abatV"></output></label>
+      <input id="abat" type="range" min="0" max="90" step="1" value="0">
+      <button type="button" class="sec" id="toma">Toma inicial</button>
+    </div>
+    <figcaption>Diedro interactivo: arrastrá el dibujo o usá los controles</figcaption></figure>`;
+}
+
+/* Diedro interactivo: PV y PH en perspectiva, gira solo sobre el eje z; el PH se puede abatir sobre el PV */
+function crearDiedro(raiz, caso){
+  const svg = raiz.querySelector("svg"), rg = raiz.querySelector("#giro"), ra = raiz.querySelector("#abat");
+  const [A, B] = puntos3D(caso);
+  const ROJO = "#B3261E", GRIS = "#6B6358", H = 90, X0 = 50, X1 = 250;
+  const E = 22 * Math.PI / 180, CE = Math.cos(E), SE = Math.sin(E);
+  const INI = { giro: -30, abat: 0 };
+  let giro = INI.giro, abat = INI.abat;
+
+  function dibujar(){
+    const th = abat * Math.PI / 180, t = abat / 90, f = giro * Math.PI / 180, c = Math.cos(f), s = Math.sin(f);
+    const cy = 182 - 39.5 * t;
+    const M = (x, y, z) => {                       // espacio → pantalla (giro sobre z, vista desde arriba)
+      const X = x - 150, Y = y - H / 2, xr = X * c - Y * s, yr = X * s + Y * c;
+      return [150 + xr, cy - (z * CE - yr * SE)];
+    };
+    const P = (x, y) => M(x, y * Math.cos(th), -y * Math.sin(th));   // punto del PH con el abatimiento actual
+    const pts = a => a.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+    const lin = (p, q, col, w, extra) => `<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${extra || ""}/>`;
+    const txt = (x, y, m, col, anc, op) => {
+      const at = `x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="13" text-anchor="${anc || "middle"}" dominant-baseline="central" opacity="${op === undefined ? 1 : op}"`;
+      return `<text ${at} fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round">${m}</text><text ${at} fill="${col}">${m}</text>`;
+    };
+    const et = (p, q, m, op) => {                  // letra pegada al extremo, en la prolongación del segmento
+      const dx = p[0] - q[0], dy = p[1] - q[1], L = Math.hypot(dx, dy);
+      return L < 4 ? txt(p[0] + 11, p[1] - 9, m, ROJO, "middle", op) : txt(p[0] + dx / L * 13, p[1] + dy / L * 13, m, ROJO, "middle", op);
+    };
+    const a = M(A.x, A.y, A.z), b = M(B.x, B.y, B.z);
+    const a2 = M(A.x, 0, A.z), b2 = M(B.x, 0, B.z), a1 = P(A.x, A.y), b1 = P(B.x, B.y);
+    const opEsp = Math.max(0, 1 - t * 2), opEpu = Math.max(0, (t - 0.5) * 2), opAB = 1 - 0.7 * t;
+    const dash = op => `stroke-dasharray="4 3" opacity="${op}"`;
+    const ptoPV = A.x === B.x && A.z === B.z, ptoPH = A.x === B.x && A.y === B.y;
+    const ptos = (p, q, m1, m2, pto) => pto
+      ? `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.5" fill="${ROJO}"/>${txt(p[0] + 10, p[1], m1 + "≡" + m2, ROJO, "start")}`
+      : lin(p, q, ROJO, 2.6) + et(p, q, m1) + et(q, p, m2);
+    const ltp = M(X1, 0, 0);
+    svg.innerHTML =
+      `<polygon points="${pts([P(X0, 0), P(X1, 0), P(X1, H), P(X0, H)])}" fill="#E9DFC8" fill-opacity=".8" stroke="${GRIS}" stroke-width="1"/>` +
+      `<polygon points="${pts([M(X0, 0, 0), M(X1, 0, 0), M(X1, 0, H), M(X0, 0, H)])}" fill="#D6E2EE" fill-opacity=".8" stroke="${GRIS}" stroke-width="1"/>` +
+      lin(M(X0, 0, 0), M(X1, 0, 0), "#3A3A3A", 2.2) +
+      txt(M(X0 + 10, 0, H - 10)[0], M(X0 + 10, 0, H - 10)[1], "PV", GRIS, "start") +
+      txt(P(X0 + 10, H - 10)[0], P(X0 + 10, H - 10)[1], "PH", GRIS, "start") +
+      txt(ltp[0] - 4, ltp[1] + 13, "LT", "#3A3A3A", "end") +
+      lin(a, a2, GRIS, 1, dash(opEsp)) + lin(b, b2, GRIS, 1, dash(opEsp)) + lin(a, a1, GRIS, 1, dash(opEsp)) + lin(b, b1, GRIS, 1, dash(opEsp)) +
+      lin(a2, a1, GRIS, 1, dash(opEpu)) + lin(b2, b1, GRIS, 1, dash(opEpu)) +
+      ptos(a2, b2, "a″", "b″", ptoPV) + ptos(a1, b1, "a′", "b′", ptoPH) +
+      lin(a, b, ROJO, 4.5, `opacity="${opAB}"`) +
+      `<circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="4" fill="${ROJO}" opacity="${opAB}"/><circle cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" r="4" fill="${ROJO}" opacity="${opAB}"/>` +
+      et(a, b, "A", opAB) + et(b, a, "B", opAB);
+  }
+  function sync(){
+    rg.value = Math.round(giro); ra.value = Math.round(abat);
+    raiz.querySelector("#giroV").textContent = Math.round(giro) + "°";
+    raiz.querySelector("#abatV").textContent = Math.round(abat) + "°";
+    dibujar();
+  }
+  rg.oninput = () => { giro = +rg.value; sync(); };
+  ra.oninput = () => { abat = +ra.value; sync(); };
+  raiz.querySelector("#toma").onclick = () => { giro = INI.giro; abat = INI.abat; sync(); };
+  let x0 = null;                                   // arrastrar sobre el dibujo gira el diedro
+  svg.addEventListener("pointerdown", e => { x0 = e.clientX; try { svg.setPointerCapture(e.pointerId); } catch (_) {} });
+  svg.addEventListener("pointermove", e => {
+    if (x0 === null) return;
+    giro = ((giro + (e.clientX - x0) * 0.5 + 180) % 360 + 360) % 360 - 180; x0 = e.clientX; sync();
+  });
+  const fin = () => { x0 = null; };
+  svg.addEventListener("pointerup", fin); svg.addEventListener("pointercancel", fin);
+  sync();
+}
+
+/* Voz: síntesis del navegador (speechSynthesis), en español, sin servicios externos */
+const Voz = (function(){
+  const hay = typeof window !== "undefined" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  let ficha = 0, activa = false, voces = [];
+  const cargar = () => { try { voces = speechSynthesis.getVoices() || []; } catch (e) { voces = []; } };
+  if (hay){
+    cargar();
+    try { speechSynthesis.addEventListener("voiceschanged", cargar); } catch (e) { speechSynthesis.onvoiceschanged = cargar; }
+  }
+  function elegir(){
+    const es = voces.filter(v => /^es([-_]|$)/i.test(v.lang));
+    for (const p of [MULTIMODAL.voz.lang, "es-419", "es-MX", "es-US", "es-UY", "es-CL", "es-CO", "es-ES"]){
+      const v = es.find(x => x.lang.replace("_", "-").toLowerCase() === p.toLowerCase());
+      if (v) return v;
+    }
+    return es[0] || null;
+  }
+  function normalizar(t){
+    MULTIMODAL.voz.sustituciones.forEach(([re, por]) => { t = t.replace(re, por); });
+    return t.replace(/·/g, ",").replace(/\s+/g, " ").trim();
+  }
+  function trozos(t){                              // frases cortas: evita cortes en textos largos
+    const frases = t.replace(/([.!?;:])\s+/g, "$1\u0001").split("\u0001"), out = [];
+    let cur = "";
+    frases.forEach(fr => {
+      fr = fr.trim(); if (!fr) return;
+      if (cur && (cur + " " + fr).length > 160){ out.push(cur); cur = fr; } else cur = cur ? cur + " " + fr : fr;
+    });
+    if (cur) out.push(cur);
+    return out;
+  }
+  function estado(){
+    if (typeof document === "undefined") return;
+    document.querySelectorAll("[data-voz-detener]").forEach(b => { b.disabled = !activa; });
+    document.querySelectorAll("[data-voz-escuchar]").forEach(b => b.setAttribute("aria-pressed", activa ? "true" : "false"));
+  }
+  function detener(){
+    ficha++; activa = false;
+    if (hay){ try { speechSynthesis.cancel(); } catch (e) {} }
+    estado();
+  }
+  function leer(lineas){
+    if (!hay) return;
+    detener();
+    const mi = ficha, cola = [];
+    lineas.forEach(l => trozos(normalizar(l)).forEach(x => cola.push(x)));
+    if (!cola.length) return;
+    const v = elegir();
+    activa = true; estado();
+    const decir = i => {
+      if (mi !== ficha) return;
+      if (i >= cola.length){ activa = false; estado(); return; }
+      const u = new SpeechSynthesisUtterance(cola[i]);
+      u.lang = v ? v.lang : MULTIMODAL.voz.lang;
+      if (v) u.voice = v;
+      u.onend = () => decir(i + 1);
+      u.onerror = () => { if (mi === ficha){ activa = false; estado(); } };
+      speechSynthesis.speak(u);
+    };
+    setTimeout(() => decir(0), 60);
+  }
+  if (typeof window !== "undefined") window.addEventListener("pagehide", detener);
+  return { disponible: hay, leer, detener, estado };
+})();
+
+/* ============ BLOQUE 8 · REGISTRO MEDIANTE FORMULARIO DE GOOGLE ============
+   No toca DATOS ni el motor: arma el enlace prellenado con el resultado de la serie.
+   Sin servicios externos propios: solo abre en otra pestaña el enlace del formulario. */
+const REGISTRO = {
+  base: "https://docs.google.com/forms/d/e/1FAIpQLSfZB6ZaCU0C6la0mS5ZhqJYclPf-hNgZvwDk08aAcBVYQ5Uug/viewform?usp=pp_url",
+  campos: {
+    estudiante: "entry.668120377",
+    recorrido:  "entry.964518244",
+    resultado:  "entry.174504778",
+    puntaje:    "entry.1079703107"
+  },
+  boton: "Abrir formulario con mis datos",
+  mensaje: "Se abrió el formulario con tus datos ya completos. Falta que pulses Enviar."
+};
+
+/* Valores reales de la serie (puros, sin DOM):
+   estudiante = "Nombre (legajo)"; recorrido = códigos de opción de cada recta, cada una cerrada con su final;
+   resultado  = final alcanzado en cada recta; puntaje = suma de la variable "puntos" al terminar cada recta. */
+function datosRegistro(id, resultados){
+  const estudiante = id.nombre + (id.legajo ? " (" + id.legajo + ")" : "");
+  const recorrido = [].concat(...resultados.map(r => r.ruta.map(x => x.opcion).concat(r.final))).join(", ");
+  const resultado = resultados.map(r => r.final).join(", ");
+  const puntaje = resultados.reduce((s, r) => s + r.vars.puntos, 0);
+  return { estudiante, recorrido, resultado, puntaje };
+}
+function urlFormulario(d){
+  const C = REGISTRO.campos, e = encodeURIComponent;
+  return REGISTRO.base +
+    "&" + C.estudiante + "=" + e(d.estudiante) +
+    "&" + C.recorrido  + "=" + e(d.recorrido) +
+    "&" + C.resultado  + "=" + e(d.resultado) +
+    "&" + C.puntaje    + "=" + e(d.puntaje);
+}
+
+/* ============ INTERFAZ ============ */
+function iniciarUI(){
+  const app = document.getElementById("app");
+  let est = null, id = null, serie = null, lectura = [];
+  const q = new URLSearchParams(location.search).get("caso");
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const letra = o => o.id.split("-")[1];
+  const aviso = () => `<p class="aviso">${esc(MULTIMODAL.aviso)}</p>`;
+  const barraVoz = () => Voz.disponible
+    ? `<div class="voz" role="group" aria-label="Lectura en voz alta"><button type="button" class="sec" data-voz-escuchar aria-pressed="false">Escuchar</button><button type="button" class="sec" data-voz-detener disabled>Detener</button></div>` : "";
+  /* Si una imagen no carga, se quita la figura y el simulador sigue sin ella */
+  const figFoto = (archivo, alt) => `<figure class="media"><img src="${esc(encodeURI(MULTIMODAL.carpeta + archivo))}" alt="${esc(alt)}" decoding="async" onerror="var f=this.closest('figure');if(f)f.remove()"></figure>`;
+
+  /* Único punto de salida a pantalla: corta la voz, pinta, conecta imágenes, diedro y botones de voz */
+  function mostrar(html, lineas){
+    Voz.detener();
+    lectura = lineas;
+    app.innerHTML = html;
+    app.querySelectorAll(".media img").forEach(im => {
+      if (im.complete && im.naturalWidth === 0){ const f = im.closest("figure"); if (f) f.remove(); }
+    });
+    const d = app.querySelector("[data-diedro]");
+    if (d) crearDiedro(d, est.caso);
+    app.querySelectorAll("[data-voz-escuchar]").forEach(b => b.onclick = () => Voz.leer(lectura));
+    app.querySelectorAll("[data-voz-detener]").forEach(b => b.onclick = () => Voz.detener());
+    Voz.estado();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function portada(){
+    const im = MULTIMODAL.portada;
+    mostrar(`<div class="portada">${figFoto(im.archivo, im.alt)}<h1>${esc(DATOS.titulo)}</h1><p class="sub">${esc(DATOS.subtitulo)}</p>${barraVoz()}
+      <div class="tarjeta consigna"><span class="etq">Consigna</span>${DATOS.portada.consigna.map(t => `<p>${esc(t)}</p>`).join("")}</div>
+      <button class="principal" id="ini">Comenzar</button>
+      <p class="pie">${esc(DATOS.portada.pie)}</p>${aviso()}</div>`,
+      [DATOS.titulo, DATOS.subtitulo, "Consigna.", ...DATOS.portada.consigna, DATOS.portada.pie, "Botón: Comenzar."]);
+    document.getElementById("ini").onclick = inicio;
+  }
+
+  function inicio(){
+    mostrar(`<h1>${esc(DATOS.titulo)}</h1><p class="sub">${esc(DATOS.subtitulo)}</p>${barraVoz()}
+      <div class="tarjeta"><label for="nom">Nombre y Apellido (obligatorio)</label><input id="nom" autocomplete="name">
+      <label for="leg">Legajo o DNI (opcional)</label><input id="leg" inputmode="numeric">
+      <p class="err" id="msg" role="alert"></p>
+      <button class="principal" id="go">Continuar</button></div>${aviso()}`,
+      [DATOS.titulo, DATOS.subtitulo, "Nombre y Apellido (obligatorio).", "Legajo o DNI (opcional).", "Botón: Continuar."]);
+    document.getElementById("go").onclick = () => {
+      const n = document.getElementById("nom").value.trim();
+      if (!n){ document.getElementById("msg").textContent = "Ingresá tu nombre y apellido para comenzar."; return; }
+      id = { nombre: n, legajo: document.getElementById("leg").value.trim() };
+      nuevaSerie(); arrancar();
+    };
+  }
+
+  /* Serie: las 7 rectas en orden aleatorio, sin repetir; con ?caso=nombre se prueba una sola */
+  function nuevaSerie(){
+    let orden = Object.keys(DATOS.casos);
+    if (DATOS.casos[q]) orden = [q];
+    else for (let i = orden.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [orden[i], orden[j]] = [orden[j], orden[i]]; }
+    serie = { orden, i: 0, resultados: [] };
+  }
+  function arrancar(){ est = nuevoEstado(id.nombre, id.legajo, serie.orden[serie.i]); nodo(); }
+  const rotulo = () => `Recta ${serie.i + 1} de ${serie.orden.length}`;
+
+  function nodo(){
+    const n = DATOS.nodos[est.nodo];
+    if (n.tipo === "final") return desenlace();
+    const ops = opcionesVisibles(est);
+    const ayuda = n.tipo === "ayuda" ? htmlDiedro() : "";          // el diedro interactivo es la ayuda
+    mostrar(`${ayuda}<h1>${esc(DATOS.titulo)}</h1>${barraVoz()}
+      <div class="tarjeta"><span class="etq">${rotulo()} · ${esc(est.nodo)} · ${esc(n.titulo)}</span><h2>${esc(n.texto)}</h2>${svgCaso(est.caso, est.vars.proyecciones >= 2)}
+      <div>${ops.map(o => `<button class="op" data-id="${o.id}"><b>${o.id}</b>${esc(o.t)}</button>`).join("")}</div></div>${aviso()}`,
+      [rotulo() + ".", n.titulo, n.texto, "Opciones.", ...ops.map(o => `Opción ${letra(o)}. ${o.t}.`)]);
+    app.querySelectorAll(".op").forEach(b => b.onclick = () => consecuencia(elegir(est, b.dataset.id)));
+  }
+
+  function htmlTabla(){
+    const T = MULTIMODAL.tabla;
+    return `<table class="ubica"><caption>${esc(T.titulo)}</caption><thead><tr>${T.cab.map(h => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead>
+      <tbody>${T.filas.map(f => `<tr><th scope="row">${esc(f[0])}</th><td>${esc(f[1])}</td></tr>`).join("")}</tbody></table>`;
+  }
+
+  function consecuencia(r){
+    const N = DATOS.nodos.FOTO;
+    const foto = r.abre3D ? `<p><b>${esc(N.titulo)}.</b> ${esc(N.texto)}</p>` : "";
+    let medios = "", tabla = "", extra = [];
+    if (r.abre3D){                                                  // foto y diedro interactivo en una misma línea
+      const f = MULTIMODAL.fotos[est.caso];
+      medios = `<div class="fila">${f ? figFoto(f, MULTIMODAL.alt.pedida) : ""}${htmlDiedro()}</div>`;
+      tabla = htmlTabla();
+      extra = [N.titulo + ".", N.texto, MULTIMODAL.tabla.titulo + ".", ...MULTIMODAL.tabla.filas.map(f => f[0] + ": " + f[1])];
+    }
+    mostrar(`${medios}<h1>${esc(DATOS.titulo)}</h1>${barraVoz()}<div class="tarjeta">${foto}${tabla}
+      <p class="${r.erronea ? "err" : ""}">${esc(r.consecuencia)}</p>
+      <button class="principal" id="cont">${DATOS.mensajes.continuar}</button></div>${aviso()}`,
+      [...extra, r.consecuencia, "Botón: " + DATOS.mensajes.continuar + "."]);
+    document.getElementById("cont").onclick = () => { est.nodo = r.destino; nodo(); };
+  }
+
+  function desenlace(){
+    const n = DATOS.nodos[est.nodo];
+    const ultima = serie.i === serie.orden.length - 1;
+    serie.resultados[serie.i] = { final: est.nodo, titulo: n.titulo, vars: { ...est.vars }, ruta: est.ruta.slice() };
+    /* F2 y F_PV llevan la foto de la recta; F_PH, F_PAR y F_OBL, el diedro interactivo */
+    const f = MULTIMODAL.fotos[est.caso];
+    const medio = MULTIMODAL.finalesConFoto.includes(est.nodo) && f
+      ? figFoto(f, MULTIMODAL.alt.final + DATOS.casos[est.caso].nombre) : htmlDiedro();
+    const boton = ultima ? "Ver el cierre de la serie" : "Siguiente recta";
+    mostrar(`${medio}<h1>${esc(DATOS.titulo)}</h1>${barraVoz()}
+      <div class="tarjeta final"><span class="etq">${rotulo()} · Final · ${esc(est.nodo)}</span><h2>${esc(n.titulo)}</h2><p>${esc(n.texto)}</p>
+      <p><b>Comentario de cierre:</b> ${esc(n.cierre)}</p><p><b>Estudiante:</b> ${esc(est.nombre)}${est.legajo ? " · " + esc(est.legajo) : ""}</p></div>
+      <button class="principal" id="otra">${boton}</button>${aviso()}`,
+      [rotulo() + ". Final.", n.titulo, n.texto, "Comentario de cierre.", n.cierre, "Botón: " + boton + "."]);
+    document.getElementById("otra").onclick = () => {
+      if (ultima) return cierre();
+      serie.i++; arrancar();
+    };
+  }
+
+  /* Estado final y recorrido paso a paso: solo al completar la serie, recta por recta */
+  function cierre(){
+    const bloque = (r, k) => {
+      const vars = Object.keys(DATOS.variables).map(v => `<dt>${esc(DATOS.variables[v].etiqueta)}</dt><dd>${esc(r.vars[v])}</dd>`).join("");
+      const pasos = r.ruta.map(x => `<li><b>${esc(x.nodo)} · ${esc(DATOS.nodos[x.nodo].titulo)}</b> — ${esc(x.texto)}${x.erronea ? " (lectura que no coincide: repite el nodo)" : ""}${x.abre3D ? " (foto en 3D)" : ""}</li>`).join("");
+      return `<div class="tarjeta"><span class="etq">Recta ${k + 1} de ${serie.orden.length}</span><h2>Final ${esc(r.final)} · ${esc(r.titulo)}</h2>
+        <p><b>Estado final</b></p><dl>${vars}</dl><p><b>Tu recorrido</b></p><ol>${pasos}</ol></div>`;
+    };
+    mostrar(`<h1>${esc(DATOS.titulo)}</h1>${barraVoz()}
+      <div class="tarjeta final"><span class="etq">Serie completa</span><h2>Terminaste las ${serie.orden.length} rectas</h2>
+      <p><b>Estudiante:</b> ${esc(id.nombre)}${id.legajo ? " · " + esc(id.legajo) : ""}</p>
+      <button type="button" class="principal" id="form">${esc(REGISTRO.boton)}</button>
+      <p class="formmsg" id="formMsg" role="status"></p></div>
+      ${serie.resultados.map(bloque).join("")}
+      <button class="principal" id="otra">Volver a empezar</button>${aviso()}`,
+      ["Serie completa.", `Terminaste las ${serie.orden.length} rectas.`, ...serie.resultados.map((r, k) => `Recta ${k + 1}: Final ${r.final}, ${r.titulo}.`), "Botón: " + REGISTRO.boton + ".", "Botón: Volver a empezar."]);
+    document.getElementById("form").onclick = () => {
+      const a = document.createElement("a");                       // enlace temporal: abre en pestaña nueva dentro del gesto del usuario
+      a.href = urlFormulario(datosRegistro(id, serie.resultados));
+      a.target = "_blank"; a.rel = "noopener noreferrer";
+      document.body.appendChild(a); a.click(); a.remove();
+      document.getElementById("formMsg").textContent = REGISTRO.mensaje;
+    };
+    document.getElementById("otra").onclick = () => { nuevaSerie(); arrancar(); };
+  }
+  portada();
+}
+if (typeof document !== "undefined") iniciarUI();
+</script>
+</body>
+</html>
